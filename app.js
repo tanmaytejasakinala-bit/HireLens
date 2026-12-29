@@ -16,7 +16,7 @@ const data=[
 ['Dev Kumar','Backend Engineer','Created REST APIs with Python and SQL.\nSkills: Git, Testing.'],
 ['Aisha Khan','Product Designer','Designed Figma prototypes and conducted accessibility audits.\nTools: CSS.'],
 ['Neil Roy','Data Analyst','Automated SQL workflows in Python.\nTools: Git, Tableau.']]
-let role,people,demo,page=0,filter=0,query='',sort='match',seq=0,draft='',timer
+let role,people,demo,page=0,filter=0,query='',sort='name',seq=0,draft='',timer
 function reset(){
  role=structuredClone(sample);demo=true
  people=data.map(([name,job,body],i)=>({id:++seq,name,job,text:name+'\n'+job+'\n'+body,saved:[0,3,6].includes(i),seen:[2,5,8].includes(i)}))
@@ -40,18 +40,18 @@ function pipeline(){
  return `<div class="row bar"><h2>${page?'Shortlist':'Candidates'}</h2><span class="count">${ps.length}</span><div class="grow"></div><button onclick="editor(true)">${icon('Plus')}New role</button><button class="primary" onclick="upload()">${icon('Upload')}Upload resumes</button></div>
  <section class="card"><div class="row tools"><div class="tabs">${['All','New','Reviewed'].map((s,i)=>`<button class="${filter===i?'on':''}" onclick="filter=${i};draw()">${s} <small>${ps.filter(p=>!i||(i===1?!p.seen&&!p.saved:p.seen||p.saved)).length}</small></button>`).join('')}</div><div class="grow"></div>
  <div class="search">${icon('Search')}<input placeholder="Search names or skills" aria-label="Search" value="${esc(query)}" oninput="query=this.value;rows()"></div>
- <div class="select"><select aria-label="Sort by" onchange="sort=this.value;rows()"><option value="match">Best match</option><option value="name" ${sort==='name'?'selected':''}>Name A–Z</option><option value="recent" ${sort==='recent'?'selected':''}>Newest</option></select>${icon('ChevronDown',16)}</div>
+ <div class="select"><select aria-label="Sort by" onchange="sort=this.value;rows()"><option value="match" ${sort==='match'?'selected':''}>Criteria coverage</option><option value="name" ${sort==='name'?'selected':''}>Name A–Z</option><option value="recent" ${sort==='recent'?'selected':''}>Newest</option></select>${icon('ChevronDown',16)}</div>
  <button style="padding:0;width:40px" title="Export visible results to CSV" aria-label="Export CSV" onclick="exportCSV()">${icon('Download')}</button></div>
- <div class="scroll"><table><thead><tr><th>Candidate</th><th>Skill match <button class="flat" style="display:inline-flex;height:16px;vertical-align:middle" onclick="helpMe()" title="How matching works">${icon('CircleHelp',14)}</button></th><th>Matched skills</th><th>Status</th><th></th></tr></thead><tbody id="results"></tbody></table></div><div class="row foot muted"><span id="shown"></span><div class="grow"></div>${icon('ShieldCheck',15)}Processed in this tab · Export before closing</div></section>`
+ <div class="scroll"><table><thead><tr><th>Candidate</th><th>Criteria coverage <button class="flat" style="display:inline-flex;height:16px;vertical-align:middle" onclick="helpMe()" title="How matching works">${icon('CircleHelp',14)}</button></th><th>Matched skills</th><th>Status</th><th></th></tr></thead><tbody id="results"></tbody></table></div><div class="row foot muted"><span id="shown"></span><div class="grow"></div>${icon('ShieldCheck',15)}Processed in this tab · Export before closing</div></section>`
 }
 function visible(){
- return pool().filter(p=>(!filter||(filter===1?!p.seen&&!p.saved:p.seen||p.saved))&&(p.name+' '+p.text+' '+p.hits.map(h=>h.skill).join(' ')).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='recent'?b.id-a.id:b.score-a.score||b.examples-a.examples)
+ return pool().filter(p=>(!filter||(filter===1?!p.seen&&!p.saved:p.seen||p.saved))&&(p.name+' '+p.text+' '+p.hits.map(h=>h.skill).join(' ')).toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='recent'?b.id-a.id:b.score-a.score||a.name.localeCompare(b.name))
 }
 function avatar(p){
  let [bg,c]=['eae4ff 6440af','d9f2ec 167566','ffe6d6 ad5022','deebff 335fb2','fbe1ee a33d70','fcf0c9 90661f'][(p.id-1)%6].split(' ')
  return `<span class="avatar" style="background:#${bg};color:#${c}">${esc(p.name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</span>`
 }
-function ring(p){return `<div class="row"><svg width="25" height="25" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="none" stroke="#e9edf1" stroke-width="3.5"/><circle cx="14" cy="14" r="11" pathLength="100" transform="rotate(-90 14 14)" fill="none" stroke="${p.score>=80?'#17a779':p.score>=50?'#ee9b24':'#98a2b3'}" stroke-width="3.5" stroke-dasharray="${p.score} 100" stroke-linecap="round"/></svg><b>${p.score}%</b></div>`}
+function ring(p){return `<div class="row"><svg width="25" height="25" viewBox="0 0 28 28"><circle cx="14" cy="14" r="11" fill="none" stroke="#e9edf1" stroke-width="3.5"/><circle cx="14" cy="14" r="11" pathLength="100" transform="rotate(-90 14 14)" fill="none" stroke="#64748b" stroke-width="3.5" stroke-dasharray="${p.score} 100" stroke-linecap="round"/></svg><b>${p.score}%</b></div>`}
 function rows(){
  const ps=visible()
  $('shown').textContent='Showing '+ps.length+' of '+pool().length+' candidates'
@@ -76,7 +76,7 @@ function detail(id){
  <details><summary>View extracted resume</summary><pre>${esc(p.text)}</pre></details></div>`)
 }
 function removePerson(id){if(confirm('Delete this resume from the session?')){people=people.filter(p=>p.id!==id);$('modal').close();draw()}}
-function helpMe(){popup('How HireLens works',`<div class="stack"><p>Edit the role with the pencil, or start a new role. Uploading your first batch replaces the fictional sample candidates. Your data stays in this tab and resets on refresh.</p><p>Skill match is the percentage of recruiter-selected criteria mentioned, using exact phrases and known aliases. Each criterion counts once. Some negative statements are skipped.</p><p>A small local Naive Bayes classifier trained on illustrative phrases labels likely work examples. These break ties. Both matching and labels can miss context. Review the quotes before shortlisting. No automatic rejection.</p><p>Job studio formats your role into editable copy and suggests channels using role-based rules.</p><button onclick="if(confirm('Replace the current workspace with sample data?')){reset();$('modal').close()}">Restore sample workspace</button></div>`)}
+function helpMe(){popup('How HireLens works',`<div class="stack"><p>Edit the role with the pencil, or start a new role. Uploading your first batch replaces the fictional sample candidates. Your data stays in this tab and resets on refresh.</p><p>Criteria coverage is the percentage of recruiter-selected criteria mentioned, using exact phrases and known aliases. Each criterion counts once. Some negative statements are skipped.</p><p>A small local Naive Bayes classifier trained on illustrative phrases labels likely work examples. The labels are illustrative and can miss context. Coverage does not measure candidate suitability, and the default view is alphabetical. Review each candidate fairly, verify the evidence, and do not use the percentage as a hiring decision. No automatic rejection.</p><p>Job studio formats your role into editable copy and suggests channels using role-based rules.</p><button onclick="if(confirm('Replace the current workspace with sample data?')){reset();$('modal').close()}">Restore sample workspace</button></div>`)}
 function editor(fresh=false){
  const r=fresh?{skills:[]}:role
  popup(fresh?'New role':'Edit role',`<form id="roleForm" class="stack">
