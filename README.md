@@ -11,9 +11,13 @@ A single-role recruiting workspace that runs in the browser. Start a static serv
 
 ## Method and limitations
 
-engine.js matches exact phrases and selected aliases, counts each criterion once, and skips some negated phrases. It trains a small multinomial Naive Bayes classifier on built-in illustrative phrases to distinguish work examples from simple mentions. Example counts break coverage ties. Coverage does not assess proficiency, experience duration or suitability. This English-language prototype has no accuracy validation, no OCR and no automatic rejection. Verify every result. Names are inferred from first lines. Complex layouts may extract incorrectly.
+engine.js matches exact phrases and selected aliases, counts each criterion once, and skips some negated phrases. It trains a small multinomial Naive Bayes classifier on built-in illustrative phrases to distinguish work examples from simple mentions. The default candidate view is alphabetical. Coverage is a count of mentioned criteria only; it does not assess proficiency, experience duration or suitability. The optional coverage sort must not be used as a hiring decision. This English-language prototype has no accuracy validation, no OCR and no automatic rejection. Verify every result. Names are inferred from first lines. Complex layouts may extract incorrectly.
 
 app.js handles the interface, sample data, review actions, exports and job post templates. PDF.js and Lucide are third-party dependencies with licenses in vendor. The hosted build adds a source download in Help.
+
+## Regression tests
+
+Run `node --test tests/engine.test.mjs` using Node.js 22. These tests check known aliases, phrase boundaries, explicit negatives, repeated mentions and empty criteria with fictional text. Passing them does not validate hiring accuracy or fairness.
 
 ## Smoke test
 

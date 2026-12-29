@@ -88,7 +88,7 @@ function assess(text,skills){
   return {skill,quote:applied||quotes[0],applied:!!applied}
  })
  const hits=evidence.filter(x=>x.quote)
- return {evidence,hits,score:Math.round(100*hits.length/skills.length),examples:hits.filter(x=>x.applied).length}
+ return {evidence,hits,score:skills.length?Math.round(100*hits.length/skills.length):0,examples:hits.filter(x=>x.applied).length}
 }
 async function docx(buffer){
  const view=new DataView(buffer),u=i=>view.getUint32(i,true),h=i=>view.getUint16(i,true),decode=x=>new TextDecoder().decode(x)
