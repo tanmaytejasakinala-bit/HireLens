@@ -136,3 +136,14 @@ async function extract(file){
  return out
  }finally{await doc.destroy()}
 }
+
+// Quote every cell and prefix values that can be interpreted as spreadsheet formulas.
+// This is a precaution, not a guarantee for every spreadsheet/import mode.
+function csvCell(value){
+ const text=String(value??'')
+ const dangerous=/^[\s\p{Cc}\p{Cf}]*[=+@\-＝＋＠－]/u.test(text)||/^[\s\p{Cc}\p{Cf}]*[\t\r\n]/u.test(text)
+ return '"'+(dangerous?"'":'')+text.replaceAll('"','""')+'"'
+}
+function csvDocument(rows){
+ return '\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')
+}
