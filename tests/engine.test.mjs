@@ -31,3 +31,22 @@ test("empty criteria never return NaN", () => {
   assert.equal(result.score, 0);
   assert.equal(result.hits.length, 0);
 });
+
+const csvCell = scope.csvCell;
+const csvDocument = scope.csvDocument;
+test("CSV export quotes delimiters, embedded double quotes and line breaks", () => {
+  assert.equal(csvCell('A, "B"'), '"A, ""B"""');
+  assert.equal(csvCell('line one\nline two'), '"line one\nline two"');
+  assert.equal(csvCell(0), '"0"');
+  assert.equal(csvCell(false), '"false"');
+  assert.equal(csvCell(null), '""');
+});
+test("CSV export prefixes possible spreadsheet formulas and leading control characters", () => {
+  for (const value of ['=1+1', ' +1', '-1', '@SUM(A1)', '\tname', '\rname', '\nname', '\u200B=1+1', '＝1+1']) {
+    assert.equal(csvCell(value), '"\'' + value + '"');
+  }
+  assert.equal(csvCell('ordinary text'), '"ordinary text"');
+});
+test("CSV document has a UTF-8 BOM and CRLF record separators", () => {
+  assert.equal(csvDocument([['Name','Coverage'], ['Fictional, Person',50]]), '\ufeff"Name","Coverage"\r\n"Fictional, Person","50"');
+});

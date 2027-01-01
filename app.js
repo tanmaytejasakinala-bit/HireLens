@@ -76,7 +76,7 @@ function detail(id){
  <details><summary>View extracted resume</summary><pre>${esc(p.text)}</pre></details></div>`)
 }
 function removePerson(id){if(confirm('Delete this resume from the session?')){people=people.filter(p=>p.id!==id);$('modal').close();draw()}}
-function helpMe(){popup('How HireLens works',`<div class="stack"><p>Edit the role with the pencil, or start a new role. Uploading your first batch replaces the fictional sample candidates. Your data stays in this tab and resets on refresh.</p><p>Criteria coverage is the percentage of recruiter-selected criteria mentioned, using exact phrases and known aliases. Each criterion counts once. Some negative statements are skipped.</p><p>A small local Naive Bayes classifier trained on illustrative phrases labels likely work examples. The labels are illustrative and can miss context. Coverage does not measure candidate suitability, and the default view is alphabetical. Review each candidate fairly, verify the evidence, and do not use the percentage as a hiring decision. No automatic rejection.</p><p>Job studio formats your role into editable copy and suggests channels using role-based rules.</p><button onclick="if(confirm('Replace the current workspace with sample data?')){reset();$('modal').close()}">Restore sample workspace</button></div>`)}
+function helpMe(){popup('How HireLens works',`<div class="stack"><p>Edit the role with the pencil, or start a new role. Uploading your first batch replaces the fictional sample candidates. Your data stays in this tab and resets on refresh. Downloaded CSV files can retain names and resume evidence outside this tab. Only export authorized data. Spreadsheet formula precautions are not a guarantee; import cells as text when possible.</p><p>Criteria coverage is the percentage of recruiter-selected criteria mentioned, using exact phrases and known aliases. Each criterion counts once. Some negative statements are skipped.</p><p>A small local Naive Bayes classifier trained on illustrative phrases labels likely work examples. The labels are illustrative and can miss context. Coverage does not measure candidate suitability, and the default view is alphabetical. Review each candidate fairly, verify the evidence, and do not use the percentage as a hiring decision. No automatic rejection.</p><p>Job studio formats your role into editable copy and suggests channels using role-based rules.</p><button onclick="if(confirm('Replace the current workspace with sample data?')){reset();$('modal').close()}">Restore sample workspace</button></div>`)}
 function editor(fresh=false){
  const r=fresh?{skills:[]}:role
  popup(fresh?'New role':'Edit role',`<form id="roleForm" class="stack">
@@ -151,7 +151,8 @@ async function copyPost(){try{await navigator.clipboard.writeText(draft);notify(
 function download(name,body,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 function exportCSV(){
  const rows=[['Role','Name','Coverage %','Shortlisted','Reviewed','Found','Verify','Evidence'],...visible().map(p=>[role.title,p.name,p.score,p.saved,p.seen,p.hits.map(h=>h.skill).join(', '),p.evidence.filter(h=>!h.quote).map(h=>h.skill).join(', '),p.hits.map(h=>h.skill+' — '+h.quote).join('\n')])]
- download('hirelens.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv')
+ if(!demo&&rows.length>1&&!confirm('This CSV includes visible candidates’ names and resume evidence. Export only when authorized and store it securely. Continue?'))return
+ download('hirelens.csv',csvDocument(rows),'text/csv')
 }
 $('help').innerHTML=icon('CircleHelp',20)
 reset()

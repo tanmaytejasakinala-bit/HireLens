@@ -6,7 +6,7 @@ A single-role recruiting workspace that runs in the browser. Start a static serv
 
 1. Explore 12 fictional applicants. Open one to inspect quotes and interview prompts.
 2. Choose New role, paste a job description and suggest skills. Correct the criteria before saving.
-3. Upload a batch of text-based PDF, DOCX or TXT resumes. Select a candidate, inspect evidence, bookmark and export the shortlist. Data lives in memory until refresh. Never commit applicant data.
+3. Upload a batch of text-based PDF, DOCX or TXT resumes. Select a candidate, inspect evidence, bookmark and export the shortlist. Data lives in memory until refresh. Never commit applicant data. CSV export includes visible candidates' names and evidence, and prompts for confirmation for non-demo results. Exports persist outside the browser tab; store and share only when authorized. The CSV formatter quotes cells and prefixes potential spreadsheet formulas as a precaution, but import cells as text when possible.
 4. Job studio produces editable template copy and rule-based channel suggestions.
 
 ## Method and limitations
@@ -17,8 +17,12 @@ app.js handles the interface, sample data, review actions, exports and job post 
 
 ## Regression tests
 
-Run `node --test tests/engine.test.mjs` using Node.js 22. These tests check known aliases, phrase boundaries, explicit negatives, repeated mentions and empty criteria with fictional text. Passing them does not validate hiring accuracy or fairness.
+Run `node --test tests/engine.test.mjs` using Node.js 22. These tests check known aliases, phrase boundaries, explicit negatives, repeated mentions, empty criteria and CSV serialization with fictional text. Passing them does not validate hiring accuracy or fairness.
 
 ## Smoke test
 
 Paste a resume containing “Built a React dashboard using TypeScript. Skills: HTML, CSS.” against the default role. Expect four of ten criteria, two work examples, two mentions and six unverified criteria. Shortlist and check the CSV export.
+
+## Contributing and license status
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). The project is publicly visible, but no redistribution license is declared for its original code. Third-party vendor notices are not a project-wide license; contact the owner before redistributing or incorporating code elsewhere.
